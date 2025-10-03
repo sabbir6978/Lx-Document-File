@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Personal Document Save There</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1220;
+      --accent:#2563eb; /* blue */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --yellow: #facc15;
+      --success:#10b981;
+      --danger:#ef4444;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#031024 0%, #081226 100%);color:#e6eef8}
+    .center-screen{display:flex;align-items:streatch;justify-content:stretch;min-height:100vh;padding:24px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);padding:22px;max-width:2000px;width:100%}
+    h1{margin:0 0 8px;font-weight:700}
+    p.muted{color:var(--muted);margin:6px 0 0}
+
+    /* LOGIN */
+    .login-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],input[type=password]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:inherit}
+    button.btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer}
+    button.ghost {
+  background: rgba(255,255,255,0.1);   /* হালকা সাদা ব্যাকগ্রাউন্ড */
+  border: 0px solid rgba(255,255,255,0.6); /* স্পষ্ট সাদা বর্ডার */
+  color: #ffffff;  /* লেখার রঙ একদম সাদা */
+  font-weight: 500; /* লেখাকে একটু মোটা করা */
+  cursor: pointer; /* মাউস নিলে হাতের আইকন হবে */
+  transition: 0.2s;
+}
+
+button.ghost:hover {
+  background: rgba(255,255,255,0.3);  /* হোভার করলে ব্যাকগ্রাউন্ড বেশি সাদা */
+  border-color: #ffffff;  /* হোভার করলে বর্ডার একদম সাদা */
+  color: #000000; /* হোভার করলে লেখা কালো হবে */
+}
+
+    .login-right{display:flex;flex-direction:column;gap:12px;justify-content:center}
+    .note{font-size:13px;color:var(--muted)}
+
+    /* WELCOME */
+    .welcome{display:none;flex-direction:column;align-items:center;gap:18px;padding:20px}
+    .sliding-text{font-size:18px;font-weight:700;position:relative;overflow:hidden}
+    .slide-inner{display:inline-block;padding:6px 10px;background:linear-gradient(90deg,var(--accent),#60a5fa);border-radius:8px;color:white;position:relative}
+    /* animation: slide once left then right (infinite alternate gives that effect) */
+    .slide-inner{animation:slideLR 2.2s ease-in-out infinite alternate}
+    @keyframes slideLR{
+      from{transform:translateX(-14px)}
+      to{transform:translateX(14px)}
+    }
+
+    /* MAIN APP */
+    .app{display:none}
+    header.app-header{display:flex;align-items:center;justify-content:space-between;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    header .title{font-weight:700}
+    .search-row{display:flex;gap:10px;align-items:center}
+    .search-row .search-wrap{position:relative}
+    .search-input{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);min-width:360px;background:transparent;color:inherit}
+    .search-btn{padding:10px 12px;border-radius:12px;border:0;background:#111827;color:white}
+    .loader{width:18px;height:18px;border:3px solid rgba(255,255,255,0.08);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .main-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px}
+    .folders{background:var(--card);padding:12px;border-radius:12px;min-height:320px}
+    .folders h3{margin:0 0 8px}
+    .folder-list{display:flex;flex-direction:column;gap:8px}
+    .folder-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:var(--glass)}
+    .folder-item .left{display:flex;gap:10px;align-items:center}
+    .folder-item .serial{background:rgba(255,255,255,0.03);padding:6px;border-radius:8px;font-weight:700}
+    .folder-actions button{margin-left:6px}
+
+    .content{background:var(--card);Padding:12px;border-radius:12px;min-height:320px}
+    .doc-list{display:flex;flex-direction:column;gap:8px}
+    .doc-item{padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:center;justify-content:space-between}
+    .doc-item .meta{display:flex;gap:12px;align-items:center}
+    .doc-actions button{margin-left:6px}
+
+    .editor{display:none;flex-direction:column;gap:8px}
+    textarea{width:100%;min-height:160px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .images-grid{display:flex;gap:8px;flex-wrap:wrap}
+    .images-grid img{max-width:120px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+    .highlight{background:var(--yellow);color:black;padding:2px 4px;border-radius:4px}
+
+    .muted-small{font-size:12px;color:var(--muted)}
+
+    footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media(max-width:800px){.login-grid{grid-template-columns:1fr}.search-input{min-width:180px}.main-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="center-screen">
+    <div class="card" style="width:100%">
+
+      <!-- LOGIN -->
+      <div id="loginView">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <h1>Personal Document Save There</h1>
+            <p class="muted">আপনার সকল পারসোনাল ডকুমেন্ট নিরাপদে সেভ করে রাখুন</p>
+          </div>
+          <div class="note muted-small">Design, color & font handled for clean modern look</div>
+        </div>
+
+        <hr style="margin:16px 0;border-color:rgba(255,255,255,0.03)" />
+
+        <div class="login-grid">
+          <div>
+            <label>Usar Name</label>
+            <input id="loginUser" type="text" value="" placeholder="Enter username" />
+            <label style="margin-top:12px">Password</label>
+            <input id="loginPass" type="password" value="" placeholder="Enter password" />
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn" id="loginBtn">Login</button>
+              <button class="ghost" id="demoFill">Fill Demo</button>
+            </div>
+            <p id="loginMsg" class="muted-small" style="margin-top:8px"></p>
+          </div>
+
+          <div class="login-right">
+            <div style="background:linear-gradient(90deg, rgba(37,99,235,0.08), rgba(96,165,250,0.04));padding:12px;border-radius:12px">
+              <strong>Demo credentials</strong>
+              <p class="muted-small">Usar Name = <code>sabbir</code><br/>Password = <code>123</code></p>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:12px">
+              <strong>Features</strong>
+              <ul class="muted-small">
+                <li>Folder create / rename / delete</li>
+                <li>Unlimited docs per folder</li>
+                <li>Text + Images per doc</li>
+                <li>Local (browser) storage — open HTML to run</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WELCOME -->
+      <div id="welcomeView" class="welcome">
+        <div class="sliding-text"> <span class="slide-inner">THIS IS PERSONAL DOCUMENT SYSTEM</span></div>
+        <button class="btn" id="enterBtn">Cleck Here</button>
+      </div>
+
+      <!-- APP -->
+      <div id="appView" class="app">
+        <header class="app-header">
+          <div class="title">Personal Document Save There</div>
+          <div class="search-row">
+            <div style="text-align:center;width:100%">
+              <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Search Documents</div>
+              <div style="display:flex;justify-content:center;align-items:center">
+                <div class="search-wrap">
+                  <input id="searchInput" class="search-input" placeholder="Type to search title or content..." />
+                </div>
+                <button class="search-btn" id="doSearch">Search</button>
+                <div class="loader" id="searchLoader" style="margin-left:10px"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="main-grid">
+          <aside class="folders">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <h3>Folders</h3>
+              <div><button class="btn" id="newFolderBtn">+ New</button></div>
+            </div>
+            <div class="folder-list" id="folderList"></div>
+          </aside>
+
+          <section class="content">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <h3 id="currentFolderTitle">Select a folder</h3>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="muted-small">Total docs: <span id="totalDocs">0</span></div>
+              </div>
+            </div>
+
+            <div class="doc-list" id="docList"></div>
+
+            <div class="editor" id="editor">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="docTitleInput" type="text" placeholder="Document Title" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit" />
+                <button class="btn" id="saveDocBtn">Save</button>
+                <button class="ghost" id="cancelEdit">Cancel</button>
+              </div>
+
+              <textarea id="docContent" placeholder="Write unlimited text here..."></textarea>
+
+              <div>
+                <label class="muted-small">Add images (multiple allowed)</label>
+                <input id="imageInput" type="file" multiple accept="image/*" />
+                <div class="images-grid" id="imagesGrid"></div>
+              </div>
+            </div>
+
+            <footer>
+              Built for you — open this HTML file in any modern browser to run locally.
+            </footer>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+// Simple browser-only Personal Document System
+// Storage structure in localStorage under key: pds_data
+
+const DEMO_USERNAME = 'sabbir';
+const DEMO_PASSWORD = '123';
+
+// helpers
+const $ = id => document.getElementById(id);
+const saveData = data => localStorage.setItem('pds_data', JSON.stringify(data));
+const loadData = () => {
+  const raw = localStorage.getItem('pds_data');
+  if (!raw) return {folders:[]};
+  try {return JSON.parse(raw);} catch(e){return {folders:[]}}
+}
+let DATA = loadData();
+let currentFolderId = null;
+let editingDocId = null;
+
+// initial
+renderFolderList();
+
+// LOGIN FLOW
+$('demoFill').addEventListener('click', ()=>{ $('loginUser').value = DEMO_USERNAME; $('loginPass').value = DEMO_PASSWORD; });
+$('loginBtn').addEventListener('click', ()=>{
+  const u = $('loginUser').value.trim();
+  const p = $('loginPass').value.trim();
+  if (u===DEMO_USERNAME && p===DEMO_PASSWORD){
+    $('loginView').style.display='none';
+    $('welcomeView').style.display='flex';
+    $('loginMsg').textContent='';
+  } else {
+    $('loginMsg').textContent = 'Incorect Password/Usar Name';
+  }
+});
+
+// welcome -> app
+$('enterBtn').addEventListener('click', ()=>{
+  $('welcomeView').style.display='none';
+  $('appView').style.display='block';
+});
+
+// Folders
+$('newFolderBtn').addEventListener('click', ()=>{
+  const name = prompt('Enter folder name');
+  if (!name) return;
+  const id = 'f_'+Date.now();
+  DATA.folders.push({id,name,docs:[]});
+  saveData(DATA); renderFolderList();
+});
+
+function renderFolderList(){
+  const el = $('folderList'); el.innerHTML='';
+  DATA.folders.forEach((f, idx)=>{
+    const item = document.createElement('div'); item.className='folder-item';
+    item.innerHTML = `
+      <div class="left"><div class="serial">${idx+1}</div><div style="min-width:140px">${escapeHtml(f.name)}</div></div>
+      <div class="folder-actions">
+        <button class="ghost" data-id="${f.id}" data-act="open">Open</button>
+        <button class="ghost" data-id="${f.id}" data-act="rename">Rename</button>
+        <button class="ghost" data-id="${f.id}" data-act="delete">Delete</button>
+      </div>
+    `;
+    el.appendChild(item);
+  });
+  // attach events
+  document.querySelectorAll('.folder-actions button').forEach(btn=>{
+    btn.onclick = () => {
+      const id = btn.getAttribute('data-id');
+      const act = btn.getAttribute('data-act');
+      if (act==='open') openFolder(id);
+      if (act==='rename'){ const nv = prompt('New name'); if (nv){ const f = DATA.folders.find(x=>x.id===id); f.name=nv; saveData(DATA); renderFolderList(); if (currentFolderId===id) updateCurrentFolder(); }}
+      if (act==='delete'){ if (confirm('Delete folder and all its documents?')){ DATA.folders = DATA.folders.filter(x=>x.id!==id); saveData(DATA); if (currentFolderId===id){ currentFolderId=null; renderDocList(); } renderFolderList(); }}
+    }
+  });
+  updateCurrentFolder();
+}
+
+function openFolder(id){ currentFolderId = id; updateCurrentFolder(); }
+
+function updateCurrentFolder(){
+  const f = DATA.folders.find(x=>x.id===currentFolderId);
+  $('currentFolderTitle').textContent = f ? f.name : 'Select a folder';
+  renderDocList();
+}
+
+// Documents
+function renderDocList(){
+  const el = $('docList'); el.innerHTML='';
+  const f = DATA.folders.find(x=>x.id===currentFolderId);
+  if (!f){ $('totalDocs').textContent = '0'; return; }
+  $('totalDocs').textContent = f.docs.length;
+  f.docs.forEach((d, idx)=>{
+    const itm = document.createElement('div'); itm.className='doc-item';
+    itm.innerHTML = `
+      <div class="meta"><div class="serial">${idx+1}</div><div style="min-width:220px">${escapeHtml(d.title)}</div></div>
+      <div class="doc-actions">
+        <button class="ghost" data-id="${d.id}" data-act="open">Open</button>
+        <button class="ghost" data-id="${d.id}" data-act="rename">Rename</button>
+        <button class="ghost" data-id="${d.id}" data-act="delete">Delete</button>
+      </div>
+    `;
+    el.appendChild(itm);
+  });
+  // footer add new
+  const addBtn = document.createElement('div'); addBtn.style.marginTop='12px'; addBtn.innerHTML = `<button class="btn" id="addNewDocBtn">+ Add New Document</button>`;
+  el.appendChild(addBtn);
+  if (f.docs.length===0){ const msg = document.createElement('div'); msg.className='muted-small'; msg.style.marginTop='8px'; msg.textContent='No documents yet.'; el.appendChild(msg); }
+
+  // events
+  document.querySelectorAll('.doc-actions button').forEach(b=>{ b.onclick = ()=>{
+    const id = b.getAttribute('data-id'); const act = b.getAttribute('data-act');
+    if (act==='open') editDocument(id);
+    if (act==='rename'){ const nv = prompt('New doc title'); if (nv){ const d = f.docs.find(x=>x.id===id); d.title = nv; saveData(DATA); renderDocList(); }}
+    if (act==='delete'){ if (confirm('Delete document?')){ f.docs = f.docs.filter(x=>x.id!==id); saveData(DATA); renderDocList(); }}
+  }});
+
+  $('addNewDocBtn').onclick = ()=>{ showEditorForNew(); };
+}
+
+function showEditorForNew(){
+  editingDocId = null;
+  $('editor').style.display='flex';
+  $('docTitleInput').value = '';
+  $('docContent').value = '';
+  $('imagesGrid').innerHTML='';
+}
+
+function editDocument(id){
+  const f = DATA.folders.find(x=>x.id===currentFolderId); if (!f) return;
+  const d = f.docs.find(x=>x.id===id); if (!d) return;
+  editingDocId = id;
+  $('editor').style.display='flex';
+  $('docTitleInput').value = d.title;
+  $('docContent').value = d.content||'';
+  renderImages(d.images||[]);
+}
+
+$('cancelEdit').addEventListener('click', ()=>{ $('editor').style.display='none'; editingDocId=null; });
+
+$('imageInput').addEventListener('change', (ev)=>{
+  const files = Array.from(ev.target.files);
+  if (!files.length) return;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = e => {
+      // add to UI temporarily (will be saved on Save button)
+      const base = e.target.result;
+      const img = document.createElement('img'); img.src = base; img.title = file.name;
+      $('imagesGrid').appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+  ev.target.value='';
+});
+
+function renderImages(arr){
+  const g = $('imagesGrid'); g.innerHTML='';
+  (arr||[]).forEach(src=>{ const img = document.createElement('img'); img.src=src; g.appendChild(img); });
+}
+
+$('saveDocBtn').addEventListener('click', ()=>{
+  const title = $('docTitleInput').value.trim() || 'Untitled Document';
+  const content = $('docContent').value || '';
+  const imgs = Array.from($('imagesGrid').querySelectorAll('img')).map(i=>i.src);
+  const f = DATA.folders.find(x=>x.id===currentFolderId); if (!f){ alert('Please open a folder first'); return; }
+  if (editingDocId){ // update
+    const d = f.docs.find(x=>x.id===editingDocId);
+    d.title = title; d.content = content; d.images = imgs; saveData(DATA); renderDocList(); $('editor').style.display='none'; editingDocId=null;
+  } else {
+    const id = 'd_'+Date.now();
+    f.docs.push({id,title,content,images:imgs}); saveData(DATA); renderDocList(); $('editor').style.display='none';
+  }
+});
+
+// SEARCH
+let searchTimeout = null;
+$('doSearch').addEventListener('click', ()=>performSearch());
+$('searchInput').addEventListener('keydown', (e)=>{ if (e.key==='Enter'){ performSearch(); } });
+
+function performSearch(){
+  const q = $('searchInput').value.trim().toLowerCase();
+  if (!q) { alert('Type something to search'); return; }
+  // show loader
+  $('searchLoader').style.display='inline-block';
+  // simulate short delay
+  setTimeout(()=>{
+    $('searchLoader').style.display='none';
+    // find matches across all docs in all folders
+    const matches = [];
+    DATA.folders.forEach(f=>{
+      f.docs.forEach(d=>{
+        const inTitle = d.title && d.title.toLowerCase().includes(q);
+        const inContent = d.content && d.content.toLowerCase().includes(q);
+        if (inTitle || inContent){ matches.push({folderId:f.id, folderName:f.name, doc:d}); }
+      })
+    });
+    if (matches.length===0){ alert('No matches'); return; }
+    // if match found, open containing folder of first match and highlight matched words
+    const first = matches[0];
+    openFolder(first.folderId);
+    // render list and highlight all matches titles/content items by putting yellow background on matched word in title
+    // We'll render highlights in doc list by temporarily modifying displayed doc titles
+    const f = DATA.folders.find(x=>x.id===first.folderId);
+    // highlight titles and show matches at top
+    // reorder docs: matched docs first
+    const qRegex = new RegExp(escapeRegExp(q),'ig');
+    f.docs.sort((a,b)=>{
+      const aMatch = (a.title+a.content).toLowerCase().includes(q);
+      const bMatch = (b.title+b.content).toLowerCase().includes(q);
+      return (aMatch===bMatch)?0:(aMatch? -1:1);
+    });
+    // Render with highlights
+    const el = $('docList'); el.innerHTML='';
+    f.docs.forEach((d, idx)=>{
+      const itm = document.createElement('div'); itm.className='doc-item';
+      // highlighted title
+      const highlightedTitle = d.title.replace(qRegex, m=>`<span class="highlight">${escapeHtml(m)}</span>`);
+      // content preview with highlight
+      const preview = (d.content||'').replace(qRegex, m=>`<span class="highlight">${escapeHtml(m)}</span>`).slice(0,220);
+      itm.innerHTML = `
+        <div class="meta"><div class="serial">${idx+1}</div><div style="min-width:220px">${highlightedTitle}</div></div>
+        <div style="flex:1;padding-left:12px;color:var(--muted);font-size:13px">${preview}</div>
+        <div class="doc-actions">
+          <button class="ghost" data-id="${d.id}" data-act="open">Open</button>
+          <button class="ghost" data-id="${d.id}" data-act="rename">Rename</button>
+          <button class="ghost" data-id="${d.id}" data-act="delete">Delete</button>
+        </div>
+      `;
+      el.appendChild(itm);
+    });
+    // attach doc events (same as normal)
+    document.querySelectorAll('.doc-actions button').forEach(b=>{ b.onclick = ()=>{
+      const id = b.getAttribute('data-id'); const act = b.getAttribute('data-act');
+      if (act==='open') editDocument(id);
+      if (act==='rename'){ const nv = prompt('New doc title'); if (nv){ const d = f.docs.find(x=>x.id===id); d.title = nv; saveData(DATA); renderDocList(); }}
+      if (act==='delete'){ if (confirm('Delete document?')){ f.docs = f.docs.filter(x=>x.id!==id); saveData(DATA); renderDocList(); }}    }});
+  }, 600);
+}
+
+// utilities
+function escapeHtml(t){ if (!t) return ''; return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+// initialize sample if empty
+if (DATA.folders.length===0){ DATA = {folders:[{id:'f_demo',name:'Important',docs:[{id:'d1',title:'National ID Copy',content:'This document contains NID details and scanned images.',images:[]},{id:'d2',title:'Birth Certificate',content:'Birth certificate details stored here.',images:[]}]}]}; saveData(DATA); }
+renderFolderList();
+
+</script>
+</body>
+</html>
